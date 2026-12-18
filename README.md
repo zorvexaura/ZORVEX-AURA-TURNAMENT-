@@ -1,4 +1,4 @@
-# ZORVEX AURA – Tournament App
+# ZORVEX AURA ESPORTS – Tournament App
 
 Ek APK, ek login. Role email se decide hota hai:
 
@@ -9,7 +9,7 @@ Ek APK, ek login. Role email se decide hota hai:
 | Koi bhi dusra email | **Player (tournament) app** |
 
 ## Firebase setup (ek baar)
-Project: `hre-esprots-v1`
+Project: `zorvex-aura-esports`
 
 1. **Authentication → Sign-in method → Email/Password → Enable.**
 2. **Authentication → Users → Add user**: email `d89862403@gmail.com` + apna password.
@@ -24,7 +24,7 @@ Project: `hre-esprots-v1`
 - Deactivate: switch off. Delete: staff entry hat jati hai (phir wo Player ban jata hai; poora account hatana ho to Firebase → Authentication → Users se delete karo).
 
 ## APK
-`main` par push → GitHub Actions → **Releases → ZORVEX AURA APK (latest)** se `ZORVEX-AURA.apk`.
+`main` par push → GitHub Actions → **Releases → ZORVEX AURA ESPORTS APK (latest)** se `ZORVEX-AURA.apk`.
 Build ke time JS obfuscate hota hai (`scripts/build-web.mjs`).
 
 ## Security (rules)
