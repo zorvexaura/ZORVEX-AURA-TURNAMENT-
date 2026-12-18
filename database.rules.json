@@ -25,7 +25,7 @@
     },
     "games": {
       ".read": true,
-      ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+      ".write": "root.child('adminConfig/adminUid').val() === auth.uid"
     },
     "promotions": {
       ".read": true,
@@ -44,7 +44,7 @@
         ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
         "registeredPlayers": {
           "$uid": {
-            ".write": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+            ".write": "(auth != null && auth.uid === $uid && root.child('users/' + auth.uid + '/lastJoin').val() === $tournamentId) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
             ".validate": "newData.hasChildren(['joinedAt', 'username', 'gameUid'])",
             "isVerified": {
               ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
@@ -81,7 +81,7 @@
       ".indexOn": "code",
       ".read": "auth != null",
       "$promoCodeId": {
-        ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active') || (auth != null && newData.child('usedBy').child(auth.uid).exists())"
+        ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && data.child('usageLimit').val() > 0 && newData.child('usageLimit').val() === data.child('usageLimit').val() - 1 && newData.child('usedBy').child(auth.uid).exists() && !data.child('usedBy').child(auth.uid).exists() && newData.child('amount').val() === data.child('amount').val() && newData.child('balanceType').val() === data.child('balanceType').val() && newData.child('code').val() === data.child('code').val() && newData.child('active').val() === data.child('active').val())"
       }
     },
     "users": {
@@ -93,7 +93,14 @@
         "status"
       ],
       "$uid": {
-        ".write": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+        ".write": "auth != null && auth.uid === $uid || root.child('adminConfig/adminUid').val() === auth.uid",
+        ".validate": "root.child('adminConfig/adminUid').val() === auth.uid || (!data.exists() ? (newData.child('depositBalance').val() === 0 && newData.child('winningCash').val() === 0 && (newData.child('bonusCash').exists() ? newData.child('bonusCash').val() : 0) <= (root.child('settings/signupBonus').exists() ? root.child('settings/signupBonus').val() : 10)) : ((((newData.child('depositBalance').exists() ? newData.child('depositBalance').val() : 0) <= (data.child('depositBalance').exists() ? data.child('depositBalance').val() : 0) && (newData.child('winningCash').exists() ? newData.child('winningCash').val() : 0) <= (data.child('winningCash').exists() ? data.child('winningCash').val() : 0) && (newData.child('bonusCash').exists() ? newData.child('bonusCash').val() : 0) <= (data.child('bonusCash').exists() ? data.child('bonusCash').val() : 0)) || (newData.child('lastPromo').exists() && root.child('promoCodes').child(newData.child('lastPromo').val()).child('usedBy').child(auth.uid).exists() && !data.child('redeemedPromos').child(newData.child('lastPromo').val()).exists() && newData.child('redeemedPromos').child(newData.child('lastPromo').val()).exists() && ((newData.child('depositBalance').exists() ? newData.child('depositBalance').val() : 0) + (newData.child('winningCash').exists() ? newData.child('winningCash').val() : 0) + (newData.child('bonusCash').exists() ? newData.child('bonusCash').val() : 0)) <= ((data.child('depositBalance').exists() ? data.child('depositBalance').val() : 0) + (data.child('winningCash').exists() ? data.child('winningCash').val() : 0) + (data.child('bonusCash').exists() ? data.child('bonusCash').val() : 0)) + root.child('promoCodes').child(newData.child('lastPromo').val()).child('amount').val())) && (newData.child('lastJoin').val() === data.child('lastJoin').val() || ((newData.child('depositBalance').exists() ? newData.child('depositBalance').val() : 0) + (newData.child('winningCash').exists() ? newData.child('winningCash').val() : 0) + (newData.child('bonusCash').exists() ? newData.child('bonusCash').val() : 0)) <= ((data.child('depositBalance').exists() ? data.child('depositBalance').val() : 0) + (data.child('winningCash').exists() ? data.child('winningCash').val() : 0) + (data.child('bonusCash').exists() ? data.child('bonusCash').val() : 0)) - (root.child('tournaments').child(newData.child('lastJoin').val()).child('entryFee').exists() ? root.child('tournaments').child(newData.child('lastJoin').val()).child('entryFee').val() : 0)) && newData.child('status').val() === data.child('status').val() && newData.child('leaderboardRank').val() === data.child('leaderboardRank').val() && newData.child('totalMatches').val() === data.child('totalMatches').val() && newData.child('totalKills').val() === data.child('totalKills').val() && newData.child('wonMatches').val() === data.child('wonMatches').val() && newData.child('isAdmin').val() === data.child('isAdmin').val()))",
+        "username": {
+          ".write": "(auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+        },
+        "gameUid": {
+          ".write": "(auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+        },
         "notifications": {
           ".read": "auth != null && auth.uid === $uid",
           ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
@@ -102,28 +109,32 @@
     },
     "transactions": {
       "$uid": {
-        ".read": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
-        ".write": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+        ".read": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid",
+        "$txId": {
+          ".write": "(auth != null && auth.uid === $uid && !data.exists()) || root.child('adminConfig/adminUid').val() === auth.uid"
+        }
       }
     },
     "withdrawals": {
       ".indexOn": "status",
-      ".read": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active') || (auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid)",
+      ".read": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid)",
       "$withdrawalId": {
-        ".write": "(auth != null && !data.exists()) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+        ".write": "(auth != null && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending') || root.child('adminConfig/adminUid').val() === auth.uid"
       }
     },
     "deposits": {
       ".indexOn": "status",
-      ".read": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active') || (auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid)",
+      ".read": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid)",
       "$depositId": {
-        ".write": "(auth != null && !data.exists()) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+        ".write": "(auth != null && !data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending') || root.child('adminConfig/adminUid').val() === auth.uid"
       }
     },
     "pendingReferrals": {
       ".indexOn": "status",
-      ".read": "auth != null",
-      ".write": "auth != null"
+      ".read": "root.child('adminConfig/adminUid').val() === auth.uid",
+      "$refId": {
+        ".write": "(auth != null && !data.exists() && newData.child('status').val() === 'pending' && newData.child('referredUid').val() === auth.uid) || root.child('adminConfig/adminUid').val() === auth.uid"
+      }
     },
     "notifications": {
       ".read": "auth != null",

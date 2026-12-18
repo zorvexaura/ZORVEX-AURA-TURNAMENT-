@@ -27,4 +27,11 @@ Project: `hre-esprots-v1`
 `main` par push → GitHub Actions → **Releases → ZORVEX AURA APK (latest)** se `ZORVEX-AURA.apk`.
 Build ke time JS obfuscate hota hai (`scripts/build-web.mjs`).
 
+## Security (rules)
+- Admin sirf `d89862403@gmail.com` (adminConfig se lock).
+- Staff sirf: tournaments, promotions, live stream/chat, support chat, notifications, user ka username/gameUid.
+- Player apna balance **badha nahi sakta** (sirf ghata sakta hai: join/withdraw). Balance badhne ke raste: admin, ya valid promo code.
+- Deposits/withdrawals/referrals/games: sirf Admin approve/edit karta hai. Transaction history player edit nahi kar sakta.
+- Baaki limit: entry fee abhi bhi client se aati hai; poori guarantee ke liye Cloud Functions chahiye.
+
 > Repo **Private** rakho – `src/` me asli source hai.

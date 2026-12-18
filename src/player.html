@@ -3577,6 +3577,14 @@ year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-dig
              let transactionResult = null;
 
              try {
+                 { // pre-check so money is never deducted for a closed/full tournament
+                     const preSnap = await get(ref(db, `tournaments/${tId}`));
+                     if (!preSnap.exists()) throw new Error("Tournament not found.");
+                     const pre = preSnap.val();
+                     if (pre.status !== 'upcoming') throw new Error("Tournament registration is closed.");
+                     const preCount = pre.registeredPlayers ? Object.keys(pre.registeredPlayers).length : 0;
+                     if (pre.maxPlayers > 0 && preCount >= pre.maxPlayers) throw new Error("Tournament is full.");
+                 }
                  transactionResult = await runTransaction(uRef, (profileData) => {
                      if (!profileData) throw new Error("User profile missing.");
 
@@ -3606,6 +3614,7 @@ year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-dig
                      profileData.joinedTournaments[tId] = true;
                      profileData.username = username;
                      profileData.gameUid = gameUid;
+                     profileData.lastJoin = tId;
                      return profileData;
                  });
 
@@ -4322,9 +4331,21 @@ year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-dig
                 const balanceType = promoData.balanceType || 'depositBalance';
                 let balanceTypeName = "Deposit";
 
+                const promoRef = ref(db, `promoCodes/${promoKey}`);
+                
+                // <<< BADLAV 2: 'usesLeft' KI JAGAH 'usageLimit' UPDATE HO RAHA HAI >>>
+                const updates = {
+                    usageLimit: (promoData.usageLimit || 1) - 1,
+                    [`usedBy/${currentUser.uid}`]: true
+                };
+                await update(promoRef, updates);
+
                 const userRef = ref(db, `users/${currentUser.uid}`);
                 await runTransaction(userRef, (profile) => {
                     if (profile) {
+                        profile.lastPromo = promoKey;
+                        profile.redeemedPromos = profile.redeemedPromos || {};
+                        profile.redeemedPromos[promoKey] = true;
                         if (balanceType === 'winningCash') {
                             profile.winningCash = (profile.winningCash || 0) + promoData.amount;
                             balanceTypeName = "Winning";
@@ -4339,14 +4360,7 @@ year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-dig
                     return profile;
                 });
 
-                const promoRef = ref(db, `promoCodes/${promoKey}`);
-                
-                // <<< BADLAV 2: 'usesLeft' KI JAGAH 'usageLimit' UPDATE HO RAHA HAI >>>
-                const updates = {
-                    usageLimit: (promoData.usageLimit || 1) - 1,
-                    [`usedBy/${currentUser.uid}`]: true
-                };
-                await update(promoRef, updates);
+
 
                 await recordTransaction(currentUser.uid, `promo_code_${balanceType}`, promoData.amount, `Promo (${balanceTypeName}): ${promoData.code}`);
 
