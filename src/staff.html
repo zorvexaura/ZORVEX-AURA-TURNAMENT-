@@ -1397,6 +1397,7 @@ body.login-active{
     <script type="module">
         // Firebase Imports
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
         import { getDatabase, ref, get, set, update, onValue, off, remove, push, serverTimestamp, onDisconnect } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
 
         // Firebase Config
@@ -1410,10 +1411,11 @@ body.login-active{
   appId: "1:20286127871:web:86bb0799e3dab16adad6ca"
         };
 
-        let app, db;
+        let app, db, auth;
         try {
             app = initializeApp(firebaseConfig);
             db = getDatabase(app);
+            auth = getAuth(app);
             console.log("Firebase Initialized for Staff Panel");
         } catch (error) {
             console.error("Firebase initialization failed:", error);
@@ -1618,35 +1620,12 @@ body.login-active{
             loginSubmitBtn.classList.add('loading');
             
             try {
-                const staffRef = ref(db, 'staff');
-                const snapshot = await get(staffRef);
-
-                if (!snapshot.exists()) {
-                    throw new Error("No staff accounts found in the database.");
-                }
-
-                const staffData = snapshot.val();
-                let staffFound = false;
-
-                for (const staffId in staffData) {
-                    const staffMember = staffData[staffId];
-                    if (staffMember.email === email && staffMember.password === password) {
-                        staffFound = true;
-                        if (staffMember.status === 'active') {
-                            currentStaff = { id: staffId, ...staffMember };
-                            localStorage.setItem('staffUser', JSON.stringify(currentStaff));
-                            initializeAppUI();
-                        } else {
-                            throw new Error("Your account is deactivated");
-                        }
-                        break;
-                    }
-                }
-
-                if (!staffFound) {
-                    throw new Error("Invalid email or password");
-                }
-
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                const snap = await get(ref(db, `staff/${cred.user.uid}`));
+                if (!snap.exists()) { await signOut(auth); throw new Error("This account is not a staff account."); }
+                if (snap.val().status !== 'active') { await signOut(auth); throw new Error("Your account is deactivated"); }
+                currentStaff = { id: cred.user.uid, ...snap.val() };
+                initializeAppUI();
             } catch (error) {
                 showStatus(staffLoginStatus, error.message);
             } finally {
@@ -1733,7 +1712,7 @@ body.login-active{
                 off(liveSupportChatsRef, 'value', adminStatusAndBadgeUnsubscribe);
                 adminStatusAndBadgeUnsubscribe = null;
             }
-            set(ref(db, 'settings/adminStatus'), 'offline');
+            set(ref(db, 'settings/adminStatus'), 'offline').catch(() => {}).finally(() => signOut(auth).finally(() => location.replace('index.html')));
             
             currentStaff = null;
             localStorage.removeItem('staffUser');
@@ -2720,25 +2699,17 @@ body.login-active{
             initializeEventListeners();
             
             const checkSession = () => {
-                const savedStaff = localStorage.getItem('staffUser');
-                if (savedStaff) {
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) { location.replace('index.html'); return; }
                     try {
-                        currentStaff = JSON.parse(savedStaff);
-                        if (currentStaff && currentStaff.id) {
-                            console.log("Found active session for:", currentStaff.email);
+                        const snap = await get(ref(db, `staff/${user.uid}`));
+                        if (snap.exists() && snap.val().status === 'active') {
+                            currentStaff = { id: user.uid, ...snap.val() };
                             initializeAppUI();
-                        } else {
-                           loginPage.style.display = 'block';
-                        }
-                    } catch(e) {
-                        console.error("Failed to parse saved session data.");
-                        loginPage.style.display = 'block';
-                    }
-                } else {
-                    loginPage.style.display = 'block';
-                }
-
-                initialAppLoader.style.display = 'none';
+                        } else { await signOut(auth); location.replace('index.html'); return; }
+                    } catch (e) { location.replace('index.html'); return; }
+                    initialAppLoader.style.display = 'none';
+                });
             };
             
             setTimeout(checkSession, 500); 

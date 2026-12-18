@@ -2637,6 +2637,7 @@ year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-dig
                 console.log("All DB listeners detached before signout.");
 
                 await signOut(auth);
+                location.replace('index.html');
 
             } catch (e) {
                 console.error("Sign Out Error:", e);

@@ -1,0 +1,133 @@
+{
+  "rules": {
+    ".read": "root.child('adminConfig/adminUid').val() === auth.uid",
+    ".write": "root.child('adminConfig/adminUid').val() === auth.uid",
+    "adminConfig": {
+      ".read": true,
+      ".write": "!data.exists() && auth != null && auth.token.email === 'd89862403@gmail.com'"
+    },
+    "staff": {
+      ".indexOn": "email",
+      "$staffId": {
+        ".read": "auth != null && auth.uid === $staffId",
+        ".validate": "newData.hasChildren(['email','status'])"
+      }
+    },
+    "settings": {
+      ".read": true,
+      ".write": "root.child('adminConfig/adminUid').val() === auth.uid",
+      "adminStatus": {
+        ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+      },
+      "liveStream": {
+        ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+      }
+    },
+    "games": {
+      ".read": true,
+      ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+    },
+    "promotions": {
+      ".read": true,
+      ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+      "$promotionId": {
+        ".validate": "newData.hasChildren(['imageUrl'])"
+      }
+    },
+    "tournaments": {
+      ".indexOn": [
+        "gameId",
+        "status"
+      ],
+      ".read": true,
+      "$tournamentId": {
+        ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+        "registeredPlayers": {
+          "$uid": {
+            ".write": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+            ".validate": "newData.hasChildren(['joinedAt', 'username', 'gameUid'])",
+            "isVerified": {
+              ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+            }
+          }
+        },
+        "playerResults": {
+          ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+        }
+      }
+    },
+    "chats": {
+      "$tournamentId": {
+        ".indexOn": "timestamp",
+        ".read": "auth != null",
+        "$messageId": {
+          ".read": "auth != null",
+          ".write": "auth != null"
+        }
+      }
+    },
+    "liveStreamChat": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "liveSupportChats": {
+      ".read": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+      "$uid": {
+        ".read": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+        ".write": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+      }
+    },
+    "promoCodes": {
+      ".indexOn": "code",
+      ".read": "auth != null",
+      "$promoCodeId": {
+        ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active') || (auth != null && newData.child('usedBy').child(auth.uid).exists())"
+      }
+    },
+    "users": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "referralCode",
+        "leaderboardRank",
+        "email",
+        "status"
+      ],
+      "$uid": {
+        ".write": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+        "notifications": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+        }
+      }
+    },
+    "transactions": {
+      "$uid": {
+        ".read": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')",
+        ".write": "(auth != null && auth.uid === $uid) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+      }
+    },
+    "withdrawals": {
+      ".indexOn": "status",
+      ".read": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active') || (auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid)",
+      "$withdrawalId": {
+        ".write": "(auth != null && !data.exists()) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+      }
+    },
+    "deposits": {
+      ".indexOn": "status",
+      ".read": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active') || (auth != null && query.orderByChild === 'userId' && query.equalTo === auth.uid)",
+      "$depositId": {
+        ".write": "(auth != null && !data.exists()) || root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+      }
+    },
+    "pendingReferrals": {
+      ".indexOn": "status",
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "notifications": {
+      ".read": "auth != null",
+      ".write": "root.child('adminConfig/adminUid').val() === auth.uid || (auth != null && root.child('staff/' + auth.uid + '/status').val() === 'active')"
+    }
+  }
+}

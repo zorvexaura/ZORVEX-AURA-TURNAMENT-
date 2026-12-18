@@ -1,17 +1,30 @@
 # ZORVEX AURA – Tournament App
 
-Ek hi Android APK me teen panel: **Player**, **Staff**, **Admin**.
+Ek APK, ek login. Role email se decide hota hai:
 
-- `src/` – HTML source (index = role launcher, player, staff, admin)
-- `scripts/build-web.mjs` – build ke time har inline JS ko obfuscate karta hai
-- `.github/workflows/build-apk.yml` – GitHub Actions se APK banata hai
+| Login karne wala | Kya khulta hai |
+|---|---|
+| `d89862403@gmail.com` | **Admin panel** |
+| Jo email Admin ne *Staff Management* me add kiya | **Staff panel** |
+| Koi bhi dusra email | **Player (tournament) app** |
 
-## APK kaise milega
-1. Code `main` branch par push hote hi build chalu hota hai (ya Actions → *Build APK* → *Run workflow*).
-2. 5–8 minute baad **Releases → ZORVEX AURA APK (latest)** se `ZORVEX-AURA.apk` download karo.
+## Firebase setup (ek baar)
+Project: `hre-esprots-v1`
 
-## Admin login
-Email: `d89862403@gmail.com` (pehle se bhara hua). Password Firebase Authentication me is email ke liye set karo
-(ya pehli baar Admin screen par "setup" se banao).
+1. **Authentication → Sign-in method → Email/Password → Enable.**
+2. **Authentication → Users → Add user**: email `d89862403@gmail.com` + apna password.
+3. **Realtime Database → Rules**: `database.rules.json` ka poora content paste karke **Publish**.
+4. APK me `d89862403@gmail.com` se pehli baar login karo – admin apne aap register ho jata hai.
+5. Admin panel → **Staff Management → Add Staff**: staff ka email + password daalo → Save.
+   Ab us email/password se login karne par Staff panel khulega.
 
-> Repo ko **Private** rakho, warna `src/` ka source sab dekh sakte hain. Asli security Firebase Rules se aati hai.
+## Staff
+- Add: Admin panel → Staff Management → Add (Firebase me real account banta hai).
+- Password bhulne par: staff card ka **Reset Password** (email par link jata hai) ya login screen ka *Forgot password*.
+- Deactivate: switch off. Delete: staff entry hat jati hai (phir wo Player ban jata hai; poora account hatana ho to Firebase → Authentication → Users se delete karo).
+
+## APK
+`main` par push → GitHub Actions → **Releases → ZORVEX AURA APK (latest)** se `ZORVEX-AURA.apk`.
+Build ke time JS obfuscate hota hai (`scripts/build-web.mjs`).
+
+> Repo **Private** rakho – `src/` me asli source hai.

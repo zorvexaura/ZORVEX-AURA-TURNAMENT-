@@ -18,13 +18,16 @@ main{position:relative;max-width:440px;margin:0 auto;width:100%}
 .mark{font-family:'Chakra Petch',sans-serif;font-weight:700;letter-spacing:.32em;font-size:12px;color:var(--muted);text-transform:uppercase}
 h1{font-family:'Chakra Petch',sans-serif;font-size:44px;line-height:1;margin:10px 0 8px;font-weight:700;text-transform:uppercase;background:var(--ember);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:var(--muted);font-size:14px;margin-bottom:30px}
-.role{display:flex;align-items:center;gap:16px;width:100%;text-decoration:none;color:inherit;background:linear-gradient(160deg,#1a1634,var(--card));border:1px solid var(--line);border-radius:16px 4px 16px 4px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
-.role::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ember);transform:skewY(-6deg) scaleY(1.3)}
-.role:active{transform:scale(.98);border-color:#FF8A34}
-.ico{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:4px 12px 4px 12px;background:rgba(124,92,255,.16);border:1px solid rgba(124,92,255,.4);font-size:22px}
-.role b{display:block;font-family:'Chakra Petch',sans-serif;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
-.role small{color:var(--muted);font-size:12.5px}
-.go{margin-left:auto;color:#FF8A34;font-size:22px}
+.box{background:linear-gradient(160deg,#1a1634,var(--card));border:1px solid var(--line);border-radius:16px 4px 16px 4px;padding:22px;position:relative}
+.box::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ember)}
+label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+input{width:100%;background:#0d0b1b;border:1px solid var(--line);border-radius:4px 12px 4px 12px;color:var(--text);padding:13px 14px;font:inherit;font-size:15px;margin-bottom:16px;outline:none}
+input:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(124,92,255,.2)}
+.pw{position:relative}.pw input{padding-right:46px}.pw button{position:absolute;right:6px;top:5px;background:none;border:0;font-size:18px;padding:6px 8px;color:var(--muted)}
+.btn{width:100%;border:0;border-radius:4px 12px 4px 12px;padding:14px;font:700 15px 'Chakra Petch',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1a0b00;background:var(--ember);box-shadow:0 8px 24px rgba(255,106,43,.28)}
+.btn:disabled{opacity:.6}
+.msg{min-height:18px;font-size:13px;color:#FF4D6D;margin:-4px 0 12px}.msg.ok{color:#2EE6A8}
+.links{display:flex;justify-content:space-between;gap:10px;margin-top:16px;font-size:12.5px}.links a{color:#FFB547;text-decoration:none}
 footer{margin-top:26px;text-align:center;color:#5d5788;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
 </style>
 </head>
@@ -32,11 +35,81 @@ footer{margin-top:26px;text-align:center;color:#5d5788;font-size:11px;letter-spa
 <main>
   <div class="mark">Free Fire · Esports</div>
   <h1>Zorvex<br>Aura</h1>
-  <p class="sub">Apna role chuno aur login karo.</p>
-  <a class="role" href="player.html"><span class="ico">🎮</span><span><b>Player</b><small>Tournaments, wallet &amp; leaderboard</small></span><span class="go">›</span></a>
-  <a class="role" href="staff.html"><span class="ico">🛡️</span><span><b>Staff</b><small>Match &amp; user management</small></span><span class="go">›</span></a>
-  <a class="role" href="admin.html"><span class="ico">⚡</span><span><b>Admin</b><small>Full control panel</small></span><span class="go">›</span></a>
+  <p class="sub">Apne email se login karo.</p>
+  <form id="f" class="box" autocomplete="on">
+    <label>Email</label>
+    <input id="em" type="email" inputmode="email" autocomplete="username" required placeholder="you@gmail.com">
+    <label>Password</label>
+    <div class="pw"><input id="pw" type="password" autocomplete="current-password" required placeholder="••••••••"><button type="button" id="eye" aria-label="show">👁</button></div>
+    <div id="msg" class="msg"></div>
+    <button id="go" class="btn" type="submit">Login</button>
+    <div class="links"><a href="#" id="forgot">Forgot password?</a><a href="player.html">New player? Create account</a></div>
+  </form>
   <footer>Zorvex Aura Arena</footer>
-</main>
+  </main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+const ADMIN_EMAIL = "d89862403@gmail.com";
+const app = initializeApp({
+  apiKey: "AIzaSyBUiqmYYGcZF_2pJZ7fVvA3fUZ0GKPwO9w",
+  authDomain: "hre-esprots-v1.firebaseapp.com",
+  databaseURL: "https://hre-esprots-v1-default-rtdb.firebaseio.com",
+  projectId: "hre-esprots-v1",
+  storageBucket: "hre-esprots-v1.firebasestorage.app",
+  messagingSenderId: "20286127871",
+  appId: "1:20286127871:web:86bb0799e3dab16adad6ca"
+});
+const auth = getAuth(app), db = getDatabase(app);
+const $ = id => document.getElementById(id);
+const msg = (t, ok) => { $('msg').textContent = t || ''; $('msg').className = 'msg' + (ok ? ' ok' : ''); };
+const busy = b => { $('go').disabled = b; $('go').textContent = b ? 'Please wait…' : 'Login'; };
+
+// Role is decided by the account: admin email -> Admin, staff added by admin -> Staff, anyone else -> Player
+async function route(user) {
+  const email = (user.email || '').toLowerCase();
+  const cfg = await get(ref(db, 'adminConfig'));
+  let adminUid = cfg.exists() ? cfg.val().adminUid : null;
+  if (!adminUid && email === ADMIN_EMAIL) {
+    await set(ref(db, 'adminConfig'), { setupComplete: true, adminUid: user.uid });
+    adminUid = user.uid;
+  }
+  if (adminUid === user.uid) return 'admin.html';
+  const st = await get(ref(db, 'staff/' + user.uid));
+  if (st.exists()) {
+    if (st.val().status !== 'active') throw new Error('Your staff account is deactivated.');
+    return 'staff.html';
+  }
+  return 'player.html';
+}
+async function go(user) {
+  try { location.replace(await route(user)); }
+  catch (e) { await signOut(auth); busy(false); msg(e.message); }
+}
+let submitting = false;
+onAuthStateChanged(auth, u => { if (u && !submitting) go(u); });
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); msg(''); busy(true); submitting = true;
+  try {
+    const c = await signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value);
+    await go(c.user);
+  } catch (err) {
+    busy(false); submitting = false;
+    const c = err.code || '';
+    msg(['auth/invalid-credential','auth/wrong-password','auth/user-not-found','auth/invalid-email'].includes(c) ? 'Email ya password galat hai.'
+      : c === 'auth/too-many-requests' ? 'Bahut attempts. Thodi der baad try karo.'
+      : c === 'auth/network-request-failed' ? 'Internet check karo.' : (err.message || 'Login failed'));
+  }
+});
+$('eye').onclick = () => { $('pw').type = $('pw').type === 'password' ? 'text' : 'password'; };
+$('forgot').onclick = async e => {
+  e.preventDefault();
+  const em = $('em').value.trim();
+  if (!em) return msg('Pehle email likho.');
+  try { await sendPasswordResetEmail(auth, em); msg('Reset email bhej diya.', true); } catch { msg('Reset email nahi ja saka.'); }
+};
+</script>
 </body>
 </html>

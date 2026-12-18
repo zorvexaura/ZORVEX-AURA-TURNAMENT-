@@ -2080,9 +2080,9 @@ body.login-active{
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script type="module">
         // Firebase Imports
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { initializeApp, deleteApp} from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
         import { getDatabase, ref, get, set, update, push, query, orderByChild, equalTo, onValue, off, remove, serverTimestamp, runTransaction, onDisconnect } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword, sendPasswordResetEmail, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
 
         const firebaseConfig = {
    apiKey: "AIzaSyBUiqmYYGcZF_2pJZ7fVvA3fUZ0GKPwO9w",
@@ -2098,7 +2098,7 @@ body.login-active{
 
         (async () => {
             try {
-                app = initializeApp(firebaseConfig, "adminApp");
+                app = initializeApp(firebaseConfig);
                 db = getDatabase(app);
                 auth = getAuth(app);
                 await setPersistence(auth, browserLocalPersistence);
@@ -2548,6 +2548,7 @@ body.login-active{
             showLoader(true);
             currentAdminUser = user;
             detachAllAdminListeners();
+            if (!user) { location.replace('index.html'); return; }
             if (user) {
                 if (!designatedAdminUid) await checkAdminSetup();
                 if (isDesignatedAdmin(user)) {
@@ -2983,6 +2984,11 @@ body.login-active{
         //========= NEW STAFF MANAGEMENT FUNCTIONS =========
         //==================================================
 
+        window.sendStaffReset = async (email) => {
+            try { await sendPasswordResetEmail(auth, email); alert('Password reset email sent to ' + email); }
+            catch (e) { alert('Could not send reset email: ' + e.message); }
+        };
+
         async function loadStaff() {
             if (!db || !isDesignatedAdmin(currentAdminUser)) return;
             const container = elements.staffCardContainer;
@@ -3005,7 +3011,7 @@ body.login-active{
                         <div class="staff-card" data-id="${staffId}">
                             <div class="staff-card-body">
                                 <h5 class="staff-email">${sanitizeHTML(staff.email)}</h5>
-                                <p class="staff-password">Password: <code>${sanitizeHTML(staff.password)}</code></p>
+                                <p class="staff-password">Staff login: <code>${sanitizeHTML(staff.email)}</code></p>
                                 <p class="staff-created">Created: ${formatDate(staff.createdAt)}</p>
                                 
                                 <div class="form-check form-switch form-check-lg">
@@ -3014,9 +3020,7 @@ body.login-active{
                                 </div>
                             </div>
                             <div class="staff-card-footer">
-                                <button class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#changeStaffPasswordModal" data-id="${staffId}" data-email="${sanitizeHTML(staff.email)}" title="Change Password">
-                                    <i class="bi bi-key-fill me-1"></i> Change Password
-                                </button>
+                                <button class="btn btn-sm btn-outline-info" onclick="sendStaffReset('${sanitizeHTML(staff.email)}')" title="Send password reset email"><i class="bi bi-envelope-at-fill me-1"></i> Reset Password</button>
                                 <button class="btn btn-sm btn-outline-danger btn-delete-staff" data-id="${staffId}" title="Delete Staff Member">
                                     <i class="bi bi-trash-fill me-1"></i> Delete
                                 </button>
@@ -3061,22 +3065,20 @@ body.login-active{
             toggleButtonLoading(elements.saveNewStaffBtn, true);
 
             try {
-                // Check if staff email already exists
-                const staffQuery = query(ref(db, 'staff'), orderByChild('email'), equalTo(email));
-                const snapshot = await get(staffQuery);
-                if (snapshot.exists()) {
-                    throw new Error(`A staff member with the email "${email}" already exists.`);
-                }
+                // Create a real Firebase login for the staff member (admin stays logged in)
+                const secApp = initializeApp(firebaseConfig, 'staffCreator' + Date.now());
+                let uid;
+                try {
+                    const secAuth = getAuth(secApp);
+                    const cred = await createUserWithEmailAndPassword(secAuth, email, password);
+                    uid = cred.user.uid;
+                    await signOut(secAuth);
+                } catch (e) {
+                    if (e.code === 'auth/email-already-in-use') throw new Error(`"${email}" is already registered (as a player or staff). Use a different email.`);
+                    throw e;
+                } finally { try { await deleteApp(secApp); } catch (_) {} }
 
-                const newStaffData = {
-                    email: email,
-                    password: password,
-                    status: 'active',
-                    createdAt: serverTimestamp()
-                };
-
-                const newStaffRef = push(ref(db, 'staff'));
-                await set(newStaffRef, newStaffData);
+                await set(ref(db, `staff/${uid}`), { email: email, status: 'active', createdAt: serverTimestamp() });
 
                 showStatus(elements.staffStatus, `Staff member "${email}" created successfully!`, "success");
                 elements.addStaffForm.reset();
