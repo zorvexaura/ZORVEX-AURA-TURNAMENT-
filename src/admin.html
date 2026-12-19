@@ -1187,7 +1187,7 @@ body.login-active{
                 <button class="menu-toggle-btn" type="button">
                     <i class="bi bi-list"></i>
                 </button>
-                <img src="https://via.placeholder.com/35/1E293B/94A3B8?text=L" alt="Logo" class="header-logo" id="adminHeaderLogo" style="display:none;">
+                <img src="logo.png" alt="Logo" class="header-logo" id="adminHeaderLogo" style="border-radius:50%;object-fit:cover;">
                 <h1 class="header-title ms-1" id="adminPageTitle">Dashboard</h1>
             </div>
             <div class="header-right">
@@ -2586,7 +2586,7 @@ body.login-active{
                 fullUserDataCache = {};
                 appSettings = {};
                 if(elements.adminHeaderLogo) {
-                    elements.adminHeaderLogo.src='https://via.placeholder.com/35/1E293B/94A3B8?text=L';
+                    elements.adminHeaderLogo.src='logo.png';
                     elements.adminHeaderLogo.style.display='none';
                 }
                 if(elements.adminPageTitle) elements.adminPageTitle.textContent='Admin Panel';
@@ -3209,7 +3209,7 @@ body.login-active{
                      elements.settingPolicyTermsInput.value = appSettings.policyTerms || '';
                      elements.settingPolicyRefundInput.value = appSettings.policyRefund || '';
                      elements.settingPolicyFairPlayInput.value = appSettings.policyFairPlay || '';
-                     if(elements.adminHeaderLogo) { const logoUrl = appSettings.logoUrl; elements.adminHeaderLogo.src = logoUrl || 'https://via.placeholder.com/35/1E293B/94A3B8?text=L'; elements.adminHeaderLogo.style.display = logoUrl ? 'inline-block' : 'none'; elements.adminHeaderLogo.alt = appSettings.appName ? `${appSettings.appName} Logo` : 'Logo'; }
+                     if(elements.adminHeaderLogo) { const logoUrl = appSettings.logoUrl; elements.adminHeaderLogo.src = logoUrl || 'logo.png'; elements.adminHeaderLogo.style.display = logoUrl ? 'inline-block' : 'none'; elements.adminHeaderLogo.alt = appSettings.appName ? `${appSettings.appName} Logo` : 'Logo'; }
                      document.title = `${appSettings.appName || 'Gaming Tournament'} - Admin Panel`;
 
                      applyThemeToAdminPanel(appSettings.theme);
@@ -4059,7 +4059,7 @@ body.login-active{
                 showStatus(statusEl, "Settings saved!", "success", 3000);
                 if(elements.adminHeaderLogo) {
                     const logoUrl = appSettings.logoUrl;
-                    elements.adminHeaderLogo.src = logoUrl || 'https://via.placeholder.com/35/1E293B/94A3B8?text=L';
+                    elements.adminHeaderLogo.src = logoUrl || 'logo.png';
                     elements.adminHeaderLogo.style.display = logoUrl ? 'inline-block' : 'none';
                     elements.adminHeaderLogo.alt = appSettings.appName ? `${appSettings.appName} Logo` : 'Logo';
                 }

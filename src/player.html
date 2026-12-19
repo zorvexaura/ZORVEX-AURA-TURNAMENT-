@@ -39,6 +39,7 @@
         /* NEW FIX: Forcefully prevent horizontal scroll and bounce effect */
         html, body {
             overflow-x: hidden;
+            overflow-x: clip; /* clip does not turn body into a scroll container (fixes stuck scrolling in the app) */
             overscroll-behavior-x: none;
         }
 
@@ -1382,6 +1383,7 @@ body.login-active{
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important;}}
 
 </style>
+<style id="logo-fix">.header-logo,#login-section .login-logo{border-radius:50% !important;object-fit:cover;background:#000;border:2px solid #2563eb !important;box-shadow:0 0 14px rgba(59,130,246,.55) !important}#login-section .login-logo{width:110px !important;height:110px !important}</style>
 </head>
 
 <body>
@@ -1405,7 +1407,7 @@ body.login-active{
     <header class="app-header">
         <div class="header-left">
             <button class="header-back-button" id="headerBackBtnEl"><i class="bi bi-arrow-left"></i></button>
-            <img src="https://via.placeholder.com/40/FFFFFF/0F172A?text=G" alt="Logo" class="header-logo" id="appLogoEl">
+            <img src="logo.png" alt="ZORVEX AURA ESPORTS" class="header-logo" id="appLogoEl">
             <div class="header-title" id="headerTitleContainerEl"> WELCOME <span id="headerUserGreetingEl">Guest</span> </div>
             <!-- NEW: Modified Header Title for Dynamic Content and Status Indicator -->
             <div class="header-game-title" id="headerGameTitleEl">
@@ -1458,7 +1460,7 @@ body.login-active{
         <!-- Login Section -->
         <section id="login-section" class="section">
              <div class="container d-flex flex-column align-items-center justify-content-center">
-                <img src="https://i.ibb.co/LdPZtH5/ninja-logo.png" alt="App Logo" class="login-logo">
+                <img src="logo.png" alt="ZORVEX AURA ESPORTS" class="login-logo">
                 <div class="card shadow-sm">
                     <div class="card-body p-4 p-md-5">
 
